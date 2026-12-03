@@ -141,7 +141,7 @@ function Get-YamlDocuments {
         [switch]$UseMergingParser = $false
     )
     process {
-        $stringReader = New-Object System.IO.StringReader($Yaml)
+        $stringReader = [System.IO.StringReader]::new($Yaml)
         $parserType = $yamlDotNetAssembly.GetType('YamlDotNet.Core.Parser')
         $parser = $parserType::new($stringReader)
         if ($UseMergingParser) {
@@ -249,13 +249,13 @@ function Convert-ValueToProperType {
         }
 
         if ($Node.Style -eq 'Plain') {
-            $parsedValue = New-Object -TypeName ([Boolean].FullName)
+            $parsedValue = $false
             $result = [boolean]::TryParse($Node, [ref]$parsedValue)
             if ( $result ) {
                 return $parsedValue
             }
 
-            $parsedValue = New-Object -TypeName ([System.Numerics.BigInteger].FullName)
+            $parsedValue = [System.Numerics.BigInteger]::Zero
             $result = [System.Numerics.BigInteger]::TryParse($Node, @([Globalization.NumberStyles]::Float, [Globalization.NumberStyles]::Integer), [Globalization.CultureInfo]::InvariantCulture, [ref]$parsedValue)
             if ($result) {
                 $types = @([int], [long])
@@ -269,7 +269,7 @@ function Convert-ValueToProperType {
             }
             $types = @([decimal], [double])
             foreach ($i in $types) {
-                $parsedValue = New-Object -TypeName $i.FullName
+                $parsedValue = if ($i -eq [decimal]) { [decimal]0 } else { [double]0 }
                 $result = $i::TryParse($Node, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$parsedValue)
                 if ( $result ) {
                     return $parsedValue
@@ -309,7 +309,7 @@ function Convert-YamlSequenceToArray {
         [switch]$Ordered
     )
     process {
-        $ret = [System.Collections.Generic.List[object]](New-Object 'System.Collections.Generic.List[object]')
+        $ret = [System.Collections.Generic.List[object]]::new()
         foreach ($i in $Node.Children) {
             $ret.Add((Convert-YamlDocumentToPSObject $i -Ordered:$Ordered))
         }
@@ -380,7 +380,7 @@ function Convert-ListToGenericList {
         [Parameter(Mandatory = $false, ValueFromPipeline = $true)]
         [array]$Data = @()
     )
-    $ret = [System.Collections.Generic.List[object]](New-Object 'System.Collections.Generic.List[object]')
+    $ret = [System.Collections.Generic.List[object]]::new()
     for ($i = 0; $i -lt $Data.Count; $i++) {
         $ret.Add((Convert-PSObjectToGenericObject $Data[$i]))
     }
