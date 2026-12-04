@@ -434,14 +434,16 @@ function Convert-PSObjectToGenericObject {
 }
 
 function ConvertFrom-Yaml {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Untyped')]
     param(
         [Parameter(Mandatory = $false, ValueFromPipeline = $true, Position = 0)]
         [string]$Yaml,
         [switch]$AllDocuments = $false,
         [switch]$Ordered,
         [switch]$UseMergingParser = $false,
-        [Parameter(Mandatory = $false)]
+        [Parameter(ParameterSetName = 'Untyped')]
+        [switch]$EnumerateSequence,
+        [Parameter(Mandatory = $false, ParameterSetName = 'Typed')]
         [ValidateScript({
             if ($null -eq $_) {
                 throw "The -As parameter cannot be null"
@@ -491,6 +493,14 @@ function ConvertFrom-Yaml {
         # Mode 1: Original hashtable mode (no -As parameter)
         $documents = Get-YamlDocuments -Yaml $d -UseMergingParser:$UseMergingParser
         if (!$documents.Count) {
+            return
+        }
+        if ($EnumerateSequence) {
+            foreach ($document in $documents) {
+                $value = Convert-YamlDocumentToPSObject $document.RootNode -Ordered:$Ordered
+                $PSCmdlet.WriteObject($value, $document.RootNode.NodeType -eq 'Sequence')
+                if (!$AllDocuments) { break }
+            }
             return
         }
         if (($documents.Count -eq 1) -or !$AllDocuments) {
