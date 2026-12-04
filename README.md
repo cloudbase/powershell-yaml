@@ -71,6 +71,20 @@ IsPublic IsSerial Name                                     BaseType
 True     True     Hashtable                                System.Object
 ```
 
+### Piping sequence items
+
+Use `-EnumerateSequence` to send each item of a top-level sequence to the
+pipeline. For example, the following command returns the number `3`:
+
+```powershell
+'[1,2,3]' | ConvertFrom-Yaml -EnumerateSequence | Select-Object -Last 1
+```
+
+The default keeps a top-level sequence together, including a sequence with
+only one item. Enumeration affects only the outermost sequence. With
+`-AllDocuments`, it applies to each document in input order. Use this switch
+with the standard output mode (`-As` selects typed output).
+
 ### Multiple YAML documents
 
 Unserializing multiple documents results in an array representing the contents of each document. The result of this does not translate back to the same documents if you pass it back through ConvertTo-Yaml.
