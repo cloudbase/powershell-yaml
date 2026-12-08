@@ -129,6 +129,38 @@ goodbye                        world
 second                         document
 ```
 
+### Preserving key order
+
+By default `ConvertFrom-Yaml` returns hashtables, which do not keep the order of the keys. Pass `-Ordered` to get ordered dictionaries instead, so the keys keep the order they have in the YAML. This matters when you convert the result back with `ConvertTo-Yaml` for a tool that expects a given key order.
+
+```powershell
+Import-Module powershell-yaml
+
+PS C:\> $yaml = @"
+repository: self
+type: git
+name: templates
+ref: main
+"@
+
+PS C:\> ConvertFrom-Yaml $yaml | ConvertTo-Yaml
+repository: self
+name: templates
+ref: main
+type: git
+
+PS C:\> ConvertFrom-Yaml $yaml -Ordered | ConvertTo-Yaml
+repository: self
+type: git
+name: templates
+ref: main
+
+PS C:\> (ConvertFrom-Yaml $yaml -Ordered).GetType().FullName
+System.Collections.Specialized.OrderedDictionary
+```
+
+`-Ordered` applies to nested mappings as well, and can be combined with `-AllDocuments` and `-UseMergingParser`.
+
 ## Merge keys support
 
 ```powershell
